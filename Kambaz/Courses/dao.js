@@ -1,7 +1,8 @@
 import Database from "../Database/index.js";
+import model from "./model.js";
 import { v4 as uuidv4 } from "uuid";
 export function findAllCourses() {
-    return Database.Courses;
+    return model.find();
 }
 export function findCoursesForEnrolledUser(userId) {
     const { Courses, Enrollments } = Database;
@@ -12,37 +13,17 @@ export function findCoursesForEnrolledUser(userId) {
 
 export function createCourse(course) {
     const newCourse = { ...course, _id: uuidv4() };
-    Database.Courses = [...Database.Courses, newCourse];
-    return newCourse;
+    return model.create(newCourse);
 }
 
 export function updateCourse(courseId, courseUpdates) {
-    const { Courses } = Database;
-    const courseIndex = Courses.findIndex((course) => course._id === courseId);
-    if (courseIndex !== -1) {
-        // Preserve the original ID and update other fields
-        const updatedCourse = { ...Courses[courseIndex], ...courseUpdates, _id: courseId };
-        Courses[courseIndex] = updatedCourse;
-        return updatedCourse;
-    }
-    return null;
+    return model.updateOne({ _id: courseId }, { $set: courseUpdates });
 }
 
 export function deleteCourse(courseId) {
-    const { Courses, Enrollments } = Database;
-    const courseExists = Courses.find((course) => course._id === courseId);
-
-    if (!courseExists) {
-        return { success: false, message: "Course not found" };
-    }
-
-    Database.Courses = Courses.filter((course) => course._id !== courseId);
-    Database.Enrollments = Enrollments.filter(
-        (enrollment) => enrollment.course !== courseId
-    );
-
-    return { success: true, message: "Course deleted successfully" };
+    return model.deleteOne({ _id: courseId });
 }
+
 
 
 export function findCourseById(courseId) {
